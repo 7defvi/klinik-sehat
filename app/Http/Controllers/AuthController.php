@@ -24,18 +24,8 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // Cek role user dan arahkan sesuai hak aksesnya
-            $role = Auth::user()->role;
-            if ($role == 'admin') {
-                return redirect()->intended('/dashboard');
-            } elseif ($role == 'dokter') {
-                return redirect()->intended('/dashboard');
-            } elseif ($role == 'kasir') {
-                return redirect()->intended('/dashboard');
-            } elseif ($role == 'asuransi') {
-                return redirect()->intended('/dashboard');
-            }
-
+            // Karena semua role diarahkan ke halaman '/dashboard' yang sama,
+            // kita bisa langsung arahkan ke satu tujuan tanpa pengecekan if-else yang panjang.
             return redirect()->intended('/dashboard');
         }
 
