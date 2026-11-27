@@ -107,7 +107,7 @@
 
             <!-- Quick Demo Account Selector -->
             <div class="mt-7 pt-6 border-t border-slate-100">
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Akses Cepat Akun Demo (Password: 123456)</p>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Akses Cepat Akun</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="fillDemo('admin@klinik.com')" class="px-3 py-2 text-left rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 transition">
                         <p class="text-xs font-bold text-slate-800">Admin Klinik</p>
