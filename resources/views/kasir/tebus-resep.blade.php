@@ -1,83 +1,127 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tebus Resep Obat - Klinik Sehat Bersama</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; }</style>
-</head>
-<body class="bg-gradient-to-br from-emerald-50 via-teal-50 to-gray-100 min-h-screen flex flex-col">
+@extends('layouts.app')
 
-    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm">
-        <div class="flex items-center space-x-3">
-            <a href="/dashboard" class="w-10 h-10 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl flex items-center justify-center transition shadow-sm">←</a>
-            <div>
-                <h1 class="text-base font-bold text-gray-800 leading-tight">Penebusan Resep Obat Pasien</h1>
-                <p class="text-xs text-gray-500">Validasi resep dokter dan pemotongan stok apotek</p>
+@section('title', 'Tebus Resep Obat')
+@section('page_title', 'Penebusan Resep Obat Pasien')
+@section('page_subtitle', 'Validasi ketersediaan stok obat pada resep dokter dan lakukan pemotongan stok otomatis saat ditebus')
+
+@section('content')
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <!-- DAFTAR RESEP PASIEN (KIRI) -->
+    <div class="xl:col-span-8 space-y-4">
+        @forelse($reseps as $resep)
+            @php
+                $semuaCukup = $resep->detailReseps->every(fn($d) => $d->obat && $d->obat->stok >= $d->jumlah);
+                $totalResep = $resep->detailReseps->sum('subtotal');
+            @endphp
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">{{ $resep->id_resep }}</span>
+                            <span class="text-xs font-mono text-slate-400">{{ optional($resep->tgl_resep)->format('d/m/Y') }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $resep->status_tebus === 'Sudah Ditebus' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
+                                {{ $resep->status_tebus }}
+                            </span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1.5">{{ $resep->pemeriksaan->kunjungan->pasien->nama ?? '-' }}</h3>
+                        <p class="text-xs text-slate-500">Dokter: {{ $resep->pemeriksaan->kunjungan->dokter->nama_dokter ?? '-' }} • Kunjungan: <span class="font-mono">{{ $resep->pemeriksaan->kunjungan->id_kunjungan ?? '-' }}</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">Total Harga Obat</p>
+                        <p class="text-lg font-extrabold font-mono text-slate-900">Rp {{ number_format($totalResep, 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <!-- Detail Item Obat -->
+                <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-100">
+                            <tr>
+                                <th class="px-4 py-2.5">Nama Obat</th>
+                                <th class="px-4 py-2.5">Aturan Pakai</th>
+                                <th class="px-4 py-2.5 text-center">Diminta</th>
+                                <th class="px-4 py-2.5 text-center">Stok Apotek</th>
+                                <th class="px-4 py-2.5 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($resep->detailReseps as $dr)
+                                @php $cukup = $dr->obat && $dr->obat->stok >= $dr->jumlah; @endphp
+                                <tr>
+                                    <td class="px-4 py-2.5 font-bold text-slate-800">{{ $dr->obat->nama_obat ?? '-' }}</td>
+                                    <td class="px-4 py-2.5 text-slate-600">{{ $dr->aturan_pakai }}</td>
+                                    <td class="px-4 py-2.5 text-center font-mono font-bold">{{ $dr->jumlah }}</td>
+                                    <td class="px-4 py-2.5 text-center font-mono">
+                                        @if($resep->status_tebus === 'Sudah Ditebus')
+                                            <span class="text-slate-400">{{ $dr->obat->stok ?? 0 }}</span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-md font-bold {{ $cukup ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600' }}">
+                                                {{ $dr->obat->stok ?? 0 }} {{ $cukup ? '✓' : '(Kurang)' }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-2.5 text-right font-mono font-bold">Rp {{ number_format($dr->subtotal, 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                @if($resep->status_tebus === 'Belum Ditebus')
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        @if(!$semuaCukup)
+                            <p class="text-xs font-bold text-rose-600">Stok sebagian obat pada resep ini tidak mencukupi — belum bisa ditebus.</p>
+                        @else
+                            <p class="text-xs font-semibold text-emerald-700">Seluruh stok obat tersedia untuk penebusan.</p>
+                        @endif
+
+                        <div class="flex items-center gap-2">
+                            <form action="/kasir/tebus-resep" method="POST">
+                                @csrf
+                                <input type="hidden" name="resep_id" value="{{ $resep->id }}">
+                                <input type="hidden" name="aksi" value="tidak_tebus">
+                                <button type="submit" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                                    Pasien Tidak Menebus
+                                </button>
+                            </form>
+
+                            <form action="/kasir/tebus-resep" method="POST">
+                                @csrf
+                                <input type="hidden" name="resep_id" value="{{ $resep->id }}">
+                                <input type="hidden" name="aksi" value="tebus">
+                                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                                    Proses Tebus & Potong Stok
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @empty
+            <div class="bg-white p-10 text-center text-sm text-slate-400 rounded-2xl border border-slate-200">
+                Belum ada resep obat yang diterbitkan dokter.
+            </div>
+        @endforelse
+    </div>
+
+    <!-- STOK APOTEK (KANAN) -->
+    <div class="xl:col-span-4">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs sticky top-24">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Stok Obat Apotek Saat Ini</h3>
+            <div class="space-y-2 max-h-[550px] overflow-y-auto custom-scrollbar">
+                @foreach($obats as $ob)
+                    <div class="p-3 rounded-xl border {{ $ob->stok == 0 ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200/60' }} flex items-center justify-between text-xs">
+                        <div>
+                            <p class="font-bold text-slate-800">{{ $ob->nama_obat }}</p>
+                            <p class="font-mono text-[11px] text-slate-500">Rp {{ number_format($ob->harga, 0, ',', '.') }} / {{ $ob->satuan }}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg font-mono font-bold {{ $ob->stok == 0 ? 'bg-rose-100 text-rose-700' : 'bg-white text-slate-800 border border-slate-200' }}">
+                            {{ $ob->stok }}
+                        </span>
+                    </div>
+                @endforeach
             </div>
         </div>
-        <a href="/dashboard" class="text-xs font-semibold text-teal-600 hover:bg-teal-50 px-3 py-2 rounded-xl transition border border-teal-100">Kembali ke Dashboard</a>
-    </nav>
-
-    <main class="container mx-auto px-6 py-8 flex-grow max-w-3xl">
-        <div class="bg-white/90 backdrop-blur-md p-8 rounded-2xl shadow-sm border border-gray-200/80">
-            
-            @if(session('success'))
-                <div class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 text-sm rounded-r-xl shadow-sm flex items-center space-x-2">
-                    <span>💊</span>
-                    <span class="font-medium">{{ session('success') }}</span>
-                </div>
-            @endif
-
-            <form action="/kasir/tebus-resep" method="POST" class="space-y-6">
-                @csrf
-                
-                <div class="flex items-center space-x-2 border-b pb-3 mb-4">
-                    <span class="w-7 h-7 bg-teal-600 text-white rounded-lg flex items-center justify-center text-xs font-bold shadow-sm">💊</span>
-                    <h2 class="text-base font-bold text-gray-800">Form Validasi & Tebus Obat</h2>
-                </div>
-
-                <div>
-                    <label class="block text-gray-600 text-xs font-semibold uppercase tracking-wider mb-1.5">Nama Pasien</label>
-                    <select name="nama_pasien" required
-                        class="w-full px-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/50 focus:bg-white outline-none transition">
-                        <option value="">-- Pilih Pasien --</option>
-                        @foreach($pasiens as $pasien)
-                            <option value="{{ $pasien->nama }}">👤 {{ $pasien->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-gray-600 text-xs font-semibold uppercase tracking-wider mb-1.5">Pilih Obat dari Resep Dokter</label>
-                    <select name="nama_obat" required
-                        class="w-full px-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/50 focus:bg-white outline-none transition">
-                        <option value="">-- Pilih Jenis Obat --</option>
-                        @foreach($obats as $obat)
-                            <option value="{{ $obat->nama_obat }}">💊 {{ $obat->nama_obat }} (Stok Tersedia: {{ $obat->stok }})</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-gray-600 text-xs font-semibold uppercase tracking-wider mb-1.5">Jumlah Obat yang Ditebus</label>
-                    <input type="number" name="jumlah" min="1" required placeholder="Masukkan jumlah satuan obat"
-                        class="w-full px-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500/50 focus:bg-white outline-none transition">
-                </div>
-
-                <div class="pt-4">
-                    <button type="submit" 
-                        class="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-semibold py-3 rounded-xl text-sm shadow-lg shadow-teal-500/25 transition duration-200 flex items-center justify-center space-x-2">
-                        <span>🚀</span>
-                        <span>Validasi Resep & Potong Stok Obat</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </main>
-
-    <footer class="text-center py-6 text-xs text-gray-400">&copy; 2026 Sistem Informasi Klinik Sehat Bersama</footer>
-</body>
-</html>
+    </div>
+</div>
+@endsection

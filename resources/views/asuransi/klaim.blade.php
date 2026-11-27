@@ -1,127 +1,145 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Klaim Asuransi - Klinik Sehat Bersama</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; }</style>
-</head>
-<body class="bg-gradient-to-br from-indigo-50 via-blue-50 to-gray-100 min-h-screen flex flex-col">
+@extends('layouts.app')
 
-    <!-- Navbar -->
-    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm">
-        <div class="flex items-center space-x-3">
-            <a href="/dashboard" class="w-10 h-10 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl flex items-center justify-center transition shadow-sm">
-                ←
-            </a>
-            <div>
-                <h1 class="text-base font-bold text-gray-800 leading-tight">Verifikasi Klaim & Penjaminan Asuransi</h1>
-                <p class="text-xs text-gray-500">Monitor dan setujui status pertanggungan biaya pasien</p>
-            </div>
+@section('title', 'Verifikasi Klaim Asuransi')
+@section('page_title', 'Verifikasi & Proses Klaim Asuransi')
+@section('page_subtitle', 'Periksa rincian biaya pengajuan klaim per polis dan tetapkan nominal yang disetujui (penuh / sebagian) atau tolak klaim')
+
+@section('content')
+    <!-- Ringkasan Statistik -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <p class="text-xs font-bold text-slate-400 uppercase">Total Klaim</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $ringkasan['total'] }}</p>
         </div>
-        <a href="/dashboard" class="text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-3 py-2 rounded-xl transition border border-indigo-100">
-            Kembali ke Dashboard
-        </a>
-    </nav>
-
-    <!-- Konten Utama -->
-    <main class="container mx-auto px-6 py-8 flex-grow max-w-5xl">
-        
-        <!-- Kartu Statistik Singkat -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center space-x-4">
-                <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-lg">📋</div>
-                <div>
-                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Total Pengajuan</p>
-                    <h3 class="text-xl font-bold text-gray-800">{{ count($pasiens) }} Klaim</h3>
-                </div>
-            </div>
-            <div class="bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center space-x-4">
-                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center font-bold text-lg">⏳</div>
-                <div>
-                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Menunggu Verifikasi</p>
-                    <h3 class="text-xl font-bold text-amber-600">Perlu Dicek</h3>
-                </div>
-            </div>
-            <div class="bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-200/80 shadow-sm flex items-center space-x-4">
-                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center font-bold text-lg">✅</div>
-                <div>
-                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Status Sistem</p>
-                    <h3 class="text-sm font-bold text-emerald-600">Terhubung Aktif</h3>
-                </div>
-            </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <p class="text-xs font-bold text-slate-400 uppercase">Menunggu Verifikasi</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ $ringkasan['diajukan'] }}</p>
         </div>
-
-        <!-- Tabel Daftar Klaim -->
-        <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-gray-200/80">
-            
-            @if(session('success'))
-                <div class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 text-sm rounded-r-xl shadow-sm flex items-center space-x-2">
-                    <span>✨</span>
-                    <span class="font-medium">{{ session('success') }}</span>
-                </div>
-            @endif
-
-            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                <h2 class="text-lg font-bold text-gray-800">Daftar Pengajuan Klaim Pasien</h2>
-                <div class="w-full md:w-72">
-                    <input type="text" placeholder="Cari nama pasien / NIK..." 
-                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/50 focus:bg-white outline-none transition">
-                </div>
-            </div>
-            
-            <div class="overflow-x-auto rounded-xl border border-gray-100">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="bg-gray-50/80 text-gray-600 uppercase text-xs tracking-wider border-b border-gray-200">
-                            <th class="p-4">No. Identitas (NIK)</th>
-                            <th class="p-4">Nama Pasien</th>
-                            <th class="p-4">Jenis Penjaminan</th>
-                            <th class="p-4">Status Klaim</th>
-                            <th class="p-4 text-center">Aksi Verifikasi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 bg-white">
-                        @forelse($pasiens as $pasien)
-                            <tr class="hover:bg-indigo-50/30 transition">
-                                <td class="p-4 font-mono text-xs text-gray-600">{{ $pasien->no_identitas }}</td>
-                                <td class="p-4 font-semibold text-gray-800">{{ $pasien->nama }}</td>
-                                <td class="p-4 text-gray-600">
-                                    <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs border border-blue-100">
-                                        Asuransi Kesehatan / BPJS
-                                    </span>
-                                </td>
-                                <td class="p-4">
-                                    <span class="inline-flex items-center space-x-1.5 px-3 py-1 bg-amber-50 text-amber-700 font-semibold text-xs rounded-full border border-amber-200 shadow-sm">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                        <span>Menunggu Persetujuan</span>
-                                    </span>
-                                </td>
-                                <td class="p-4 text-center space-x-2">
-                                    <button onclick="alert('Klaim untuk pasien {{ $pasien->nama }} berhasil disetujui!')" 
-                                        class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-200 transition shadow-sm inline-flex items-center space-x-1">
-                                        <span>✅ Setujui</span>
-                                    </button>
-                                    <button onclick="alert('Klaim untuk pasien {{ $pasien->nama }} ditolak.')" 
-                                        class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold px-3 py-2 rounded-xl border border-red-200 transition shadow-sm inline-flex items-center space-x-1">
-                                        <span>❌ Tolak</span>
-                                    </button>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="p-8 text-center text-gray-400">Belum ada data pengajuan klaim asuransi saat ini.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <p class="text-xs font-bold text-slate-400 uppercase">Disetujui</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $ringkasan['disetujui'] }}</p>
         </div>
-    </main>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <p class="text-xs font-bold text-slate-400 uppercase">Ditolak</p>
+            <p class="text-2xl font-extrabold text-rose-600 mt-1">{{ $ringkasan['ditolak'] }}</p>
+        </div>
+    </div>
 
-    <footer class="text-center py-6 text-xs text-gray-400">&copy; 2026 Sistem Informasi Klinik Sehat Bersama</footer>
-</body>
-</html>
+    <!-- Filter & Search -->
+    <form action="/asuransi/klaim" method="GET" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row gap-3 justify-between">
+        <div class="flex flex-wrap gap-2">
+            @foreach(['Semua', 'Diajukan', 'Disetujui', 'Disetujui Sebagian', 'Ditolak'] as $st)
+                <button type="submit" name="status" value="{{ $st }}" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition {{ $statusFilter === $st ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100' }}">
+                    {{ $st }}
+                </button>
+            @endforeach
+        </div>
+        <div class="flex gap-2">
+            <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama pasien / NIK / ID klaim..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:bg-white">
+            <button type="submit" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Cari</button>
+        </div>
+    </form>
+
+    <!-- Daftar Klaim -->
+    <div class="space-y-4">
+        @forelse($klaims as $klaim)
+            @php
+                $kunjungan = $klaim->pembayaran->kunjungan;
+                $pasien = $kunjungan->pasien;
+                $pmr = $kunjungan->pemeriksaan;
+                $badge = match($klaim->status_klaim) {
+                    'Diajukan' => 'bg-amber-50 text-amber-700 border-amber-200',
+                    'Disetujui' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    'Disetujui Sebagian' => 'bg-sky-50 text-sky-700 border-sky-200',
+                    default => 'bg-rose-50 text-rose-700 border-rose-200',
+                };
+            @endphp
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-xs font-bold border border-indigo-200">{{ $klaim->id_klaim }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badge }}">{{ $klaim->status_klaim }}</span>
+                            <span class="text-xs font-mono text-slate-400">Diajukan: {{ optional($klaim->tgl_pengajuan)->format('d/m/Y') }}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1.5">{{ $pasien->nama ?? '-' }} <span class="font-mono text-xs font-normal text-slate-400">(NIK: {{ $pasien->no_identitas ?? '-' }})</span></h3>
+                        <p class="text-xs text-slate-600 mt-0.5">
+                            Polis: <strong>{{ $klaim->polisAsuransi->asuransi->nama_perusahaan ?? '-' }}</strong> • No. Polis: <span class="font-mono font-bold">{{ $klaim->polisAsuransi->no_polis ?? '-' }}</span> • Dokter: {{ $kunjungan->dokter->nama_dokter ?? '-' }}
+                        </p>
+                        @if($pmr && $pmr->activeDiagnoses->isNotEmpty())
+                            <p class="text-xs text-slate-500 mt-1">
+                                Diagnosis: {{ $pmr->activeDiagnoses->map(fn($d) => "[{$d->diagnosis->kode_icd}] {$d->diagnosis->nama_diagnosis}")->implode(', ') }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <div class="flex gap-4 text-right shrink-0">
+                        <div>
+                            <p class="text-[11px] font-bold text-slate-400 uppercase">Total Diajukan</p>
+                            <p class="text-base font-extrabold font-mono text-slate-900">Rp {{ number_format($klaim->total_diajukan, 0, ',', '.') }}</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold text-slate-400 uppercase">Total Disetujui</p>
+                            <p class="text-base font-extrabold font-mono text-emerald-700">Rp {{ number_format($klaim->total_disetujui, 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rincian DetailKlaim & Form Verifikasi -->
+                <form action="/asuransi/klaim/{{ $klaim->id }}" method="POST" class="space-y-4">
+                    @csrf
+                    <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-100">
+                                <tr>
+                                    <th class="px-4 py-2.5">Jenis Biaya</th>
+                                    <th class="px-4 py-2.5 text-right">Nominal Diajukan</th>
+                                    <th class="px-4 py-2.5 text-right">Nominal Disetujui (Rp)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach($klaim->detailKlaims as $dk)
+                                    <tr>
+                                        <td class="px-4 py-2.5 font-bold text-slate-800">{{ $dk->jenis_biaya }}</td>
+                                        <td class="px-4 py-2.5 text-right font-mono font-semibold text-slate-600">Rp {{ number_format($dk->nominal_diajukan, 0, ',', '.') }}</td>
+                                        <td class="px-4 py-2.5 text-right">
+                                            @if($klaim->status_klaim === 'Diajukan')
+                                                <input type="number" name="nominal_disetujui[{{ $dk->id }}]" value="{{ (int) $dk->nominal_diajukan }}" min="0" max="{{ (int) $dk->nominal_diajukan }}"
+                                                    class="w-36 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-right font-mono font-bold text-slate-900 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/40">
+                                            @else
+                                                <span class="font-mono font-bold text-emerald-700">Rp {{ number_format($dk->nominal_disetujui, 0, ',', '.') }}</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if($klaim->status_klaim === 'Diajukan')
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                            <input type="text" name="catatan_verifikasi" placeholder="Catatan verifikasi klaim (opsional)..."
+                                class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:bg-white">
+                            <div class="flex gap-2">
+                                <button type="submit" name="aksi" value="tolak" onclick="return confirm('Tolak klaim asuransi ini?')"
+                                    class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl border border-rose-200 transition">
+                                    Tolak Klaim
+                                </button>
+                                <button type="submit" name="aksi" value="setujui"
+                                    class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                                    Simpan & Setujui Nominal
+                                </button>
+                            </div>
+                        </div>
+                    @elseif($klaim->catatan_verifikasi)
+                        <p class="text-xs text-slate-500"><strong>Catatan Verifikasi:</strong> {{ $klaim->catatan_verifikasi }}</p>
+                    @endif
+                </form>
+            </div>
+        @empty
+            <div class="bg-white p-10 text-center text-sm text-slate-400 rounded-2xl border border-slate-200">
+                Belum ada pengajuan klaim asuransi untuk filter ini.
+            </div>
+        @endforelse
+    </div>
+@endsection
