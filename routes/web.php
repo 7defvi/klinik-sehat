@@ -54,13 +54,24 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/admin/kehadiran/{id}', [AdminController::class, 'updateKehadiran']);
     Route::post('/admin/pemindahan', [AdminController::class, 'pindahkanKunjungan']);
 
-    // Master Data Klinik (Obat, Tindakan, Diagnosis, Asuransi)
+    // Master Data Klinik (CRUD Lengkap: Obat, Tindakan, Diagnosis, Asuransi)
     Route::get('/admin/master', [AdminController::class, 'masterData']);
+
     Route::post('/admin/master/obat', [AdminController::class, 'storeObat']);
     Route::patch('/admin/master/obat/{id}', [AdminController::class, 'updateStokObat']);
+    Route::delete('/admin/master/obat/{id}', [AdminController::class, 'destroyObat']);
+
     Route::post('/admin/master/tindakan', [AdminController::class, 'storeTindakan']);
+    Route::patch('/admin/master/tindakan/{id}', [AdminController::class, 'updateTindakan']);
+    Route::delete('/admin/master/tindakan/{id}', [AdminController::class, 'destroyTindakan']);
+
     Route::post('/admin/master/diagnosis', [AdminController::class, 'storeDiagnosis']);
+    Route::patch('/admin/master/diagnosis/{id}', [AdminController::class, 'updateDiagnosis']);
+    Route::delete('/admin/master/diagnosis/{id}', [AdminController::class, 'destroyDiagnosis']);
+
     Route::post('/admin/master/asuransi', [AdminController::class, 'storeAsuransi']);
+    Route::patch('/admin/master/asuransi/{id}', [AdminController::class, 'updateAsuransi']);
+    Route::delete('/admin/master/asuransi/{id}', [AdminController::class, 'destroyAsuransi']);
 });
 
 // 4. Dokter

@@ -570,6 +570,7 @@ class AdminController extends Controller
         return view('admin.master', compact('obats', 'tindakans', 'diagnoses', 'asuransis'));
     }
 
+    // --- OBAT ---
     public function storeObat(Request $request)
     {
         $request->validate([
@@ -595,14 +596,34 @@ class AdminController extends Controller
     {
         $obat = Obat::findOrFail($id);
         $request->validate([
+            'nama_obat' => 'nullable|string|max:150',
+            'satuan' => 'nullable|string|max:30',
             'stok' => 'required|integer|min:0',
             'harga' => 'required|numeric|min:0',
         ]);
-        $obat->update($request->only(['stok', 'harga']));
 
-        return back()->with('success', "Stok & harga {$obat->nama_obat} diperbarui.");
+        $obat->update([
+            'nama_obat' => $request->filled('nama_obat') ? $request->nama_obat : $obat->nama_obat,
+            'satuan' => $request->filled('satuan') ? $request->satuan : $obat->satuan,
+            'stok' => $request->stok,
+            'harga' => $request->harga,
+        ]);
+
+        return back()->with('success', "Data {$obat->nama_obat} berhasil diperbarui.");
     }
 
+    public function destroyObat($id)
+    {
+        $obat = Obat::findOrFail($id);
+        try {
+            $obat->delete();
+            return back()->with('success', "Data obat {$obat->nama_obat} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            return back()->with('error', "Obat {$obat->nama_obat} tidak dapat dihapus karena sudah dipakai pada data resep/transaksi.");
+        }
+    }
+
+    // --- TINDAKAN MEDIS ---
     public function storeTindakan(Request $request)
     {
         $request->validate([
@@ -619,6 +640,31 @@ class AdminController extends Controller
         return back()->with('success', 'Master tindakan medis berhasil ditambahkan!');
     }
 
+    public function updateTindakan(Request $request, $id)
+    {
+        $tindakan = Tindakan::findOrFail($id);
+        $request->validate([
+            'nama_tindakan' => 'required|string|max:200',
+            'tarif' => 'required|numeric|min:0',
+        ]);
+
+        $tindakan->update($request->only(['nama_tindakan', 'tarif']));
+
+        return back()->with('success', "Tindakan medis {$tindakan->nama_tindakan} berhasil diperbarui!");
+    }
+
+    public function destroyTindakan($id)
+    {
+        $tindakan = Tindakan::findOrFail($id);
+        try {
+            $tindakan->delete();
+            return back()->with('success', "Tindakan medis {$tindakan->nama_tindakan} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            return back()->with('error', "Tindakan {$tindakan->nama_tindakan} tidak dapat dihapus karena sudah tercatat pada pemeriksaan.");
+        }
+    }
+
+    // --- DIAGNOSIS ICD-10 ---
     public function storeDiagnosis(Request $request)
     {
         $request->validate([
@@ -635,6 +681,34 @@ class AdminController extends Controller
         return back()->with('success', 'Master diagnosis ICD berhasil ditambahkan!');
     }
 
+    public function updateDiagnosis(Request $request, $id)
+    {
+        $diagnosis = Diagnosis::findOrFail($id);
+        $request->validate([
+            'kode_icd' => 'required|string|max:20',
+            'nama_diagnosis' => 'required|string|max:255',
+        ]);
+
+        $diagnosis->update([
+            'kode_icd' => strtoupper(trim($request->kode_icd)),
+            'nama_diagnosis' => $request->nama_diagnosis,
+        ]);
+
+        return back()->with('success', "Diagnosis {$diagnosis->kode_icd} berhasil diperbarui!");
+    }
+
+    public function destroyDiagnosis($id)
+    {
+        $diagnosis = Diagnosis::findOrFail($id);
+        try {
+            $diagnosis->delete();
+            return back()->with('success', "Diagnosis {$diagnosis->kode_icd} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            return back()->with('error', "Diagnosis {$diagnosis->kode_icd} tidak dapat dihapus karena sudah dipakai pada rekam medis.");
+        }
+    }
+
+    // --- PERUSAHAAN ASURANSI ---
     public function storeAsuransi(Request $request)
     {
         $request->validate([
@@ -649,5 +723,32 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', 'Perusahaan asuransi mitra berhasil ditambahkan!');
+    }
+
+    public function updateAsuransi(Request $request, $id)
+    {
+        $asuransi = Asuransi::findOrFail($id);
+        $request->validate([
+            'nama_perusahaan' => 'required|string|max:150',
+            'kode_perusahaan' => 'nullable|string|max:30',
+        ]);
+
+        $asuransi->update([
+            'nama_perusahaan' => $request->nama_perusahaan,
+            'kode_perusahaan' => strtoupper(trim((string) $request->kode_perusahaan)),
+        ]);
+
+        return back()->with('success', "Perusahaan asuransi {$asuransi->nama_perusahaan} berhasil diperbarui!");
+    }
+
+    public function destroyAsuransi($id)
+    {
+        $asuransi = Asuransi::findOrFail($id);
+        try {
+            $asuransi->delete();
+            return back()->with('success', "Perusahaan asuransi {$asuransi->nama_perusahaan} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            return back()->with('error', "Asuransi {$asuransi->nama_perusahaan} tidak dapat dihapus karena sudah terhubung ke polis/klaim.");
+        }
     }
 }
