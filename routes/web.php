@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokterController;
 use App\Http\Controllers\KasirController;
+use App\Http\Controllers\RekamMedisController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,6 +24,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // 2. Dashboard Terpusat per Role
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
+
+// 2b. Rekam Medis Pasien (Dokter & Petugas Administrasi)
+Route::middleware(['auth', 'role:dokter,admin'])->group(function () {
+    Route::get('/rekam-medis', [RekamMedisController::class, 'index']);
+    Route::get('/rekam-medis/{pasien}/cetak', [RekamMedisController::class, 'cetak']);
 });
 
 // 3. Petugas Administrasi (Admin)

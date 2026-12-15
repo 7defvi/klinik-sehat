@@ -13,6 +13,7 @@
             <p class="text-sky-100 text-sm mt-1">Panggil pasien sesuai nomor antrean, catat keluhan, multi-diagnosis, tindakan medis, dan terbitkan resep dengan pengecekan stok obat.</p>
             <div class="flex flex-wrap gap-2 mt-5">
                 <a href="/dokter/pemeriksaan" class="px-4 py-2.5 bg-white text-sky-700 hover:bg-sky-50 font-bold text-xs rounded-xl shadow-sm transition">Buka Antrean Pemeriksaan</a>
+                <a href="/rekam-medis" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs rounded-xl transition">Rekam Medis Pasien</a>
                 <a href="/dokter/resep" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs rounded-xl transition">Kelola Resep Obat</a>
             </div>
         </div>

@@ -45,6 +45,7 @@ class KlinikWorkflowTest extends TestCase
         $this->actingAs($admin)->get('/admin/dokter')->assertOk();
         $this->actingAs($admin)->get('/admin/kehadiran')->assertOk();
         $this->actingAs($admin)->get('/admin/master')->assertOk();
+        $this->actingAs($admin)->get('/rekam-medis')->assertOk();
 
         // Admin cannot access dokter route
         $this->actingAs($admin)->get('/dokter/pemeriksaan')->assertForbidden();
@@ -52,13 +53,22 @@ class KlinikWorkflowTest extends TestCase
         $this->actingAs($dokter)->get('/dashboard')->assertOk();
         $this->actingAs($dokter)->get('/dokter/pemeriksaan')->assertOk();
         $this->actingAs($dokter)->get('/dokter/resep')->assertOk();
+        $this->actingAs($dokter)->get('/rekam-medis')->assertOk();
+
+        $pasienPertama = Pasien::first();
+        if ($pasienPertama) {
+            $this->actingAs($dokter)->get('/rekam-medis?pasien_id=' . $pasienPertama->id)->assertOk();
+            $this->actingAs($dokter)->get('/rekam-medis/' . $pasienPertama->id . '/cetak')->assertOk();
+        }
 
         $this->actingAs($kasir)->get('/dashboard')->assertOk();
         $this->actingAs($kasir)->get('/kasir/tebus-resep')->assertOk();
         $this->actingAs($kasir)->get('/kasir/pembayaran')->assertOk();
+        $this->actingAs($kasir)->get('/rekam-medis')->assertForbidden();
 
         $this->actingAs($asuransi)->get('/dashboard')->assertOk();
         $this->actingAs($asuransi)->get('/asuransi/klaim')->assertOk();
+        $this->actingAs($asuransi)->get('/rekam-medis')->assertForbidden();
     }
 
     public function test_end_to_end_clinic_workflow_including_doctor_transfer_insurance_split_and_diagnosis_change(): void

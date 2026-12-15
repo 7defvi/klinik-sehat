@@ -75,8 +75,11 @@
                         <p class="text-xs text-slate-500 mt-1 font-mono">NIK: {{ $p->no_identitas }} • Lahir: {{ optional($p->tgl_lahir)->format('d/m/Y') }} • Telp: {{ $p->no_telp }}</p>
                         <p class="text-xs text-slate-500 mt-0.5">{{ $p->alamat }}</p>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
                         <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">{{ $p->kunjungans->count() }} Kunjungan</span>
+                        <a href="/rekam-medis?pasien_id={{ $p->id }}" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-bold transition">
+                            Rekam Medis
+                        </a>
                         <a href="/admin/pendaftaran?pasien_id={{ $p->id }}" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition">
                             + Daftarkan Kunjungan
                         </a>

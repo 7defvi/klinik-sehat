@@ -482,16 +482,26 @@ class AdminController extends Controller
         ]);
 
         $dokter = Dokter::findOrFail($id);
-        $tanggal = $request->get('tanggal', Carbon::today()->toDateString());
+        $tanggal = Carbon::parse($request->get('tanggal', Carbon::today()->toDateString()))->toDateString();
 
-        KehadiranDokter::updateOrCreate(
-            ['dokter_id' => $dokter->id, 'tanggal' => $tanggal],
-            [
-                'id_kehadiran' => 'KHD-' . $dokter->id . '-' . date('Ymd', strtotime($tanggal)),
+        $kehadiran = KehadiranDokter::where('dokter_id', $dokter->id)
+            ->whereDate('tanggal', $tanggal)
+            ->first();
+
+        if ($kehadiran) {
+            $kehadiran->update([
                 'status_kehadiran' => $request->status_kehadiran,
                 'keterangan' => $request->keterangan,
-            ]
-        );
+            ]);
+        } else {
+            KehadiranDokter::create([
+                'id_kehadiran' => 'KHD-' . $dokter->id . '-' . date('Ymd', strtotime($tanggal)),
+                'dokter_id' => $dokter->id,
+                'tanggal' => $tanggal,
+                'status_kehadiran' => $request->status_kehadiran,
+                'keterangan' => $request->keterangan,
+            ]);
+        }
 
         if ($tanggal === Carbon::today()->toDateString()) {
             $dokter->update(['status_kehadiran' => $request->status_kehadiran]);
